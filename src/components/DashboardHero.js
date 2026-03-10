@@ -4,33 +4,34 @@ import Link from 'next/link';
 
 export default function DashboardHero() {
     return (
-        <div className="hero-gradient animate-slide-up shadow-2xl shadow-indigo-200">
-            <div className="relative z-10 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-6">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-white/90">Hospital Command Center Active</span>
+        <div className="hero-gradient animate-slide-up shadow-lg shadow-indigo-500/20">
+            <div className="relative z-10 max-w-2xl space-y-5">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/10 backdrop-blur-md border border-white/15">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <span className="text-[11px] font-medium text-indigo-50">
+                        Morning list ready • All wards
+                    </span>
                 </div>
-                <h2 className="text-5xl font-black mb-4 leading-tight tracking-tighter">
-                    Good Morning,<br />
-                    <span className="text-indigo-200">Dr. Kanfade</span>
+                <h2 className="text-4xl sm:text-5xl font-semibold mb-1 leading-tight tracking-tight">
+                    Daily overview
+                    <span className="block text-indigo-100 text-base font-normal mt-2">
+                        See who is admitted, what was updated last, and what needs attention.
+                    </span>
                 </h2>
-                <p className="text-lg text-indigo-100 font-medium opacity-90 leading-relaxed mb-10">
-                    Welcome back to VitalSync. Your clinical dashboard is synchronized with real-time patient data and AWS S3 storage.
-                </p>
-                <div className="flex gap-4">
-                    <Link href="/add-patient" className="btn-primary bg-white text-indigo-600 hover:bg-slate-50 hover:text-indigo-700 hover:shadow-xl hover:shadow-white/10">
-                        Register New Patient
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 items-start sm:items-center pt-1">
+                    <Link
+                        href="/add-patient"
+                        className="btn-primary bg-white text-slate-900 hover:bg-slate-50 hover:text-slate-900 hover:shadow-lg hover:shadow-slate-900/10"
+                    >
+                        Add new patient
                     </Link>
-                    <div className="px-6 py-3 rounded-xl border border-white/20 bg-white/5 text-sm font-bold flex items-center gap-2 backdrop-blur-sm text-white">
-                        <span>🛡️</span> HIPAA Secure S3
-                    </div>
+                    <p className="flex items-center gap-2 text-sm text-indigo-100/90">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-black/20 text-[11px]">
+                            i
+                        </span>
+                        Documents are stored securely and can be downloaded from each patient file.
+                    </p>
                 </div>
-            </div>
-
-            {/* Abstract Decorative Elements */}
-            <div className="absolute top-0 right-0 w-1/3 h-full opacity-20 pointer-events-none">
-                <div className="absolute top-10 right-10 w-64 h-64 bg-white rounded-full blur-3xl"></div>
-                <div className="absolute bottom-10 right-20 w-48 h-48 bg-indigo-300 rounded-full blur-2xl"></div>
             </div>
         </div>
     );
