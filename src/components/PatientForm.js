@@ -21,102 +21,205 @@ export default function PatientForm({ onPatientAdded }) {
 
             const data = await res.json();
             if (data.success) {
-                setMessage('Patient registered successfully!');
+                setMessage('Patient record has been successfully created.');
                 e.target.reset();
                 if (onPatientAdded) onPatientAdded();
             } else {
                 setMessage('Error: ' + data.error);
             }
         } catch (err) {
-            setMessage('Failed to register patient');
+            setMessage('An unexpected error occurred during registration.');
         } finally {
             setLoading(false);
         }
     };
 
     return (
-        <div className="card border-none ring-1 ring-slate-200/50 shadow-lg max-w-2xl mx-auto animate-slide-up">
-            <div className="flex items-center gap-4 mb-10 pb-6 border-b border-slate-100">
-                <div className="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center text-2xl shadow-lg shadow-indigo-100">
-                    📝
+        <div className="container py-5">
+            <div className="card shadow-sm border-0 mx-auto" style={{ maxWidth: '900px' }}>
+                {/* Header */}
+                <div className="card-header bg-dark text-white p-4">
+                    <h2 className="h4 mb-1">Patient Intake Portal</h2>
+                    <p className="small mb-0 opacity-75">Clinical Registration System | Ref: REG-2026-V1</p>
                 </div>
-                <div>
-                    <h2 className="text-xl font-black text-slate-900 tracking-tight">Clinical Registration</h2>
-                    <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-1">New Patient Entry Profile</p>
+
+                <div className="card-body p-4 p-md-5">
+                    <form onSubmit={handleSubmit}>
+
+                        {/* I. Primary Identification */}
+                        <section className="mb-5">
+                            <h5 className="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-4" style={{ fontSize: '0.85rem', letterSpacing: '1px' }}>
+                                I. Primary Identification
+                            </h5>
+                            <div className="row g-3">
+                                <div className="col-md-8">
+                                    <label className="form-label small fw-bold text-muted">Full Legal Name *</label>
+                                    <input name="name" type="text" required className="form-control form-control-lg" placeholder="e.g. Johnathan Doe" />
+                                </div>
+                                <div className="col-md-4">
+                                    <label className="form-label small fw-bold text-muted">National ID / Aadhaar</label>
+                                    <input name="nationalId" type="text" className="form-control form-control-lg" placeholder="0000 0000 0000" />
+                                </div>
+                                <div className="col-md-4">
+                                    <label className="form-label small fw-bold text-muted">Date of Birth</label>
+                                    <input name="dob" type="date" className="form-control" />
+                                </div>
+                                <div className="col-md-2">
+                                    <label className="form-label small fw-bold text-muted">Age</label>
+                                    <input name="age" type="number" className="form-control" placeholder="Yrs" />
+                                </div>
+                                <div className="col-md-3">
+                                    <label className="form-label small fw-bold text-muted">Gender</label>
+                                    <select name="gender" className="form-select">
+                                        <option value="">Select</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div className="col-md-3">
+                                    <label className="form-label small fw-bold text-muted">Blood Group</label>
+                                    <select name="bloodGroup" className="form-select">
+                                        <option value="">Select</option>
+                                        <option value="A+">A+</option><option value="A-">A-</option>
+                                        <option value="B+">B+</option><option value="B-">B-</option>
+                                        <option value="O+">O+</option><option value="O-">O-</option>
+                                        <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                                    </select>
+                                </div>
+                                <div className="col-12 mt-3">
+                                    <label className="form-label small fw-bold text-muted">Identification Photograph</label>
+                                    <input name="photo" type="file" accept="image/*" className="form-control" />
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* II. Communication */}
+                        <section className="mb-5">
+                            <h5 className="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-4" style={{ fontSize: '0.85rem', letterSpacing: '1px' }}>
+                                II. Communication & Residency
+                            </h5>
+                            <div className="row g-3">
+                                <div className="col-md-6">
+                                    <label className="form-label small fw-bold text-muted">Primary Contact Number *</label>
+                                    <input name="contact" type="tel" required className="form-control" placeholder="+91" />
+                                </div>
+                                <div className="col-md-6">
+                                    <label className="form-label small fw-bold text-muted">Email Address</label>
+                                    <input name="email" type="email" className="form-control" placeholder="patient@healthcare.com" />
+                                </div>
+                                <div className="col-12">
+                                    <label className="form-label small fw-bold text-muted">Residential Street Address</label>
+                                    <input name="street" type="text" className="form-control" />
+                                </div>
+                                <div className="col-md-4">
+                                    <label className="form-label small fw-bold text-muted">City</label>
+                                    <input name="city" type="text" className="form-control" />
+                                </div>
+                                <div className="col-md-4">
+                                    <label className="form-label small fw-bold text-muted">State</label>
+                                    <input name="state" type="text" className="form-control" />
+                                </div>
+                                <div className="col-md-4">
+                                    <label className="form-label small fw-bold text-muted">ZIP / PIN</label>
+                                    <input name="zip" type="text" className="form-control" />
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* III. Emergency Correspondence */}
+                        <div className="bg-light p-4 rounded mb-5 border">
+                            <h6 className="fw-bold mb-3">III. Emergency Correspondence</h6>
+                            <div className="row g-3">
+                                <div className="col-md-4">
+                                    <label className="form-label small text-muted">Legal Name</label>
+                                    <input name="emergencyName" type="text" className="form-control bg-white" />
+                                </div>
+                                <div className="col-md-4">
+                                    <label className="form-label small text-muted">Relationship</label>
+                                    <input name="emergencyRelation" type="text" className="form-control bg-white" />
+                                </div>
+                                <div className="col-md-4">
+                                    <label className="form-label small text-muted">Contact Number</label>
+                                    <input name="emergencyPhone" type="tel" className="form-control bg-white" />
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* IV. Medical History */}
+                        <section className="mb-5">
+                            <h5 className="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-4" style={{ fontSize: '0.85rem', letterSpacing: '1px' }}>
+                                IV. Clinical History & Assessment
+                            </h5>
+                            <div className="row g-4">
+                                <div className="col-md-6">
+                                    <div className="mb-3">
+                                        <label className="form-label small fw-bold text-muted">Prior Medical Conditions</label>
+                                        <textarea name="pastDiseases" className="form-control" rows="3"></textarea>
+                                    </div>
+                                    <div className="mb-3">
+                                        <label className="form-label small fw-bold text-muted">Chronic Conditions</label>
+                                        <div className="p-3 border rounded bg-white">
+                                            {['Diabetes', 'Hypertension', 'Asthma'].map((cond) => (
+                                                <div key={cond} className="form-check">
+                                                    <input className="form-check-input" type="checkbox" name={cond.toLowerCase()} id={cond} />
+                                                    <label className="form-check-label small" htmlFor={cond}>{cond}</label>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="col-md-6">
+                                    <div className="mb-3">
+                                        <label className="form-label small fw-bold text-muted">Allergies</label>
+                                        <textarea name="allergies" className="form-control" rows="3" placeholder="Specify 'None' if applicable"></textarea>
+                                    </div>
+                                    <div className="mb-3">
+                                        <label className="form-label small fw-bold text-muted">Current Medications</label>
+                                        <textarea name="medications" className="form-control" rows="3"></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* V. Artifacts */}
+                        <section className="mb-5">
+                            <h5 className="text-uppercase fw-bold text-secondary border-bottom pb-2 mb-4" style={{ fontSize: '0.85rem', letterSpacing: '1px' }}>
+                                V. Document Annex
+                            </h5>
+                            <div className="border border-2 border-dashed rounded p-5 text-center bg-light">
+                                <input name="testResults" type="file" multiple accept=".pdf,.jpeg,.jpg" className="form-control d-none" id="fileUpload" />
+                                <label htmlFor="fileUpload" className="cursor-pointer">
+                                    <p className="mb-1 fw-bold">Click to upload clinical reports</p>
+                                    <p className="small text-muted mb-0">PDF, JPEG (Max 10MB per file)</p>
+                                </label>
+                            </div>
+                        </section>
+
+                        {/* Actions */}
+                        <div className="d-flex flex-column flex-md-row justify-content-between align-items-center pt-4 border-top">
+                            <p className="small text-muted mb-3 mb-md-0">
+                                🛡️ Data handled per HIPAA protection standards.
+                            </p>
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                className="btn btn-dark btn-lg px-5 py-2 fw-bold"
+                            >
+                                {loading ? (
+                                    <span className="spinner-border spinner-border-sm me-2"></span>
+                                ) : 'Finalize Registration'}
+                            </button>
+                        </div>
+
+                        {message && (
+                            <div className={`alert mt-4 text-center ${message.includes('Error') ? 'alert-danger' : 'alert-success'}`}>
+                                {message}
+                            </div>
+                        )}
+                    </form>
                 </div>
             </div>
-
-            <form onSubmit={handleSubmit} className="space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Full Legal Name</label>
-                        <input name="name" type="text" required className="input-field bg-slate-50 border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-indigo-600 transition-all rounded-xl py-4" placeholder="e.g. Johnathan Miller" />
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Clinical Age</label>
-                        <input name="age" type="number" required className="input-field bg-slate-50 border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-indigo-600 transition-all rounded-xl py-4" placeholder="32" />
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Biological Gender</label>
-                        <div className="relative">
-                            <select name="gender" className="input-field bg-slate-50 border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-indigo-600 transition-all rounded-xl py-4 appearance-none">
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                                <option value="Other">Other</option>
-                            </select>
-                            <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">▼</div>
-                        </div>
-                    </div>
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Primary Contact</label>
-                        <input name="contact" type="text" required className="input-field bg-slate-50 border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-indigo-600 transition-all rounded-xl py-4" placeholder="+1 (555) 000-0000" />
-                    </div>
-                </div>
-
-                <div className="space-y-3">
-                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Medical Artifacts (S3 Storage)</label>
-                    <div className="p-8 border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 hover:bg-slate-50 hover:border-indigo-300 transition-all cursor-pointer relative group">
-                        <input
-                            name="testResults"
-                            type="file"
-                            multiple
-                            accept=".pdf,.jpeg,.jpg"
-                            className="absolute inset-0 opacity-0 cursor-pointer"
-                        />
-                        <div className="flex flex-col items-center text-center">
-                            <span className="text-3xl mb-3 group-hover:scale-110 transition-transform">📂</span>
-                            <p className="text-xs font-black text-slate-600 uppercase tracking-tight">Drop files here or click to browse</p>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase mt-2">PDF, JPEG (Max 5 files • 10MB limit)</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="pt-4">
-                    <button type="submit" disabled={loading} className="w-full bg-indigo-600 text-white font-black py-5 rounded-2xl shadow-xl shadow-indigo-100 hover:bg-indigo-700 hover:shadow-2xl hover:-translate-y-0.5 transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:translate-y-0">
-                        {loading ? (
-                            <>
-                                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                                <span className="uppercase tracking-[0.2em] text-xs">Processing Entry...</span>
-                            </>
-                        ) : (
-                            <span className="uppercase tracking-[0.2em] text-xs">Complete Registry Entry</span>
-                        )}
-                    </button>
-                    <p className="text-center text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-6">
-                        🔒 Encrypted & HIPAA Compliant Data Transfer
-                    </p>
-                </div>
-
-                {message && (
-                    <div className={`p-5 rounded-2xl text-[10px] font-black uppercase tracking-widest text-center animate-slide-up shadow-sm ${message.includes('Error') ? 'bg-red-50 text-red-600 border border-red-100' : 'bg-emerald-50 text-emerald-600 border border-emerald-100'
-                        }`}>
-                        {message}
-                    </div>
-                )}
-            </form>
         </div>
     );
 }

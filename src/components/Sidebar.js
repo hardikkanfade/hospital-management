@@ -4,47 +4,156 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 export default function Sidebar() {
+
     const pathname = usePathname();
 
     const menuItems = [
-        { href: '/', label: 'Command Center', icon: '⚡' },
-        { href: '/add-patient', label: 'Patient Registry', icon: '📝' },
+        { href: '/', label: 'Dashboard', icon: '📊' },
+        { href: '/patients', label: 'Patients', icon: '👥' },
+        { href: '/add-patient', label: 'Add Record', icon: '➕' },
+        { href: '/appointments', label: 'Appointments', icon: '📅' }
     ];
 
+    const getLinkStyle = (href) => {
+
+        const isActive = pathname === href;
+
+        return {
+            color: isActive ? '#ffffff' : '#94a3b8',
+            backgroundColor: isActive ? '#6366f1' : 'transparent',
+            textDecoration: 'none',
+            fontSize: '18px',
+            fontWeight: '800',
+            padding: '20px 25px',
+            borderRadius: '18px',
+            transition: 'all 0.3s ease',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '15px',
+            marginBottom: '10px',
+            boxShadow: isActive
+                ? '0 10px 15px -3px rgba(99, 102, 241, 0.4)'
+                : 'none'
+        };
+    };
+
     return (
-        <aside className="sidebar shadow-lg">
-            <div className="flex items-center gap-3 mb-12 px-2">
-                <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-2xl shadow-lg shadow-indigo-200">
-                    🏥
-                </div>
-                <div>
-                    <h1 className="text-xl font-black text-gray-900 tracking-tighter uppercase">VitalSync</h1>
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Enterprise v2.0</p>
+
+        <aside style={{
+            width: '320px',
+            backgroundColor: '#0f172a',
+            color: 'white',
+            height: '100vh',
+            position: 'fixed',
+            left: 0,
+            top: 0,
+            padding: '50px 30px',
+            boxSizing: 'border-box',
+            display: 'flex',
+            flexDirection: 'column',
+            boxShadow: '10px 0px 30px rgba(0,0,0,0.2)',
+            zIndex: 1000
+        }}>
+
+            {/* LOGO SECTION */}
+            <div style={{ marginBottom: '60px' }}>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+
+                    <div style={{
+                        width: '50px',
+                        height: '50px',
+                        backgroundColor: '#6366f1',
+                        borderRadius: '15px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '24px',
+                        fontWeight: '900'
+                    }}>
+                        H
                     </div>
+
+                    <h2 style={{
+                        margin: 0,
+                        fontSize: '32px',
+                        fontWeight: '900',
+                        letterSpacing: '-1px'
+                    }}>
+                        MedDash
+                    </h2>
+
                 </div>
+
             </div>
 
-            <nav className="space-y-2">
-                {menuItems.map((item) => {
-                    const isActive = pathname === item.href;
-                    return (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            className={`flex items-center gap-4 px-5 py-4 rounded-2xl transition-all font-bold text-sm group ${isActive
-                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
-                                : 'text-gray-500 hover:bg-white hover:text-indigo-600 hover:shadow-sm'
-                                }`}
-                        >
-                            <span className={`text-lg transition-transform duration-300 group-hover:scale-110`}>{item.icon}</span>
-                            <span>{item.label}</span>
-                            {isActive && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-indigo-200"></div>}
-                        </Link>
-                    );
-                })}
+
+            {/* NAVIGATION */}
+            <nav style={{ display: 'flex', flexDirection: 'column' }}>
+
+                {menuItems.map((item) => (
+
+                    <Link
+                        key={item.href}
+                        href={item.href}
+                        style={getLinkStyle(item.href)}
+                    >
+
+                        <span style={{ fontSize: '24px' }}>
+                            {item.icon}
+                        </span>
+
+                        {item.label}
+
+                    </Link>
+
+                ))}
+
             </nav>
+
+
+            {/* CLOUD STATUS */}
+            <div style={{
+                marginTop: 'auto',
+                padding: '25px',
+                backgroundColor: '#1e293b',
+                borderRadius: '24px',
+                border: '1px solid #334155'
+            }}>
+
+                <p style={{
+                    margin: '0 0 10px 0',
+                    fontSize: '11px',
+                    color: '#64748b',
+                    fontWeight: '900',
+                    letterSpacing: '2px'
+                }}>
+                    CLOUD STATUS
+                </p>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+
+                    <div style={{
+                        width: '12px',
+                        height: '12px',
+                        backgroundColor: '#10b981',
+                        borderRadius: '50%',
+                        boxShadow: '0 0 15px #10b981'
+                    }}></div>
+
+                    <p style={{
+                        margin: 0,
+                        fontSize: '16px',
+                        color: '#ffffff',
+                        fontWeight: '800'
+                    }}>
+                        AWS Synchronized
+                    </p>
+
+                </div>
+
+            </div>
+
         </aside>
     );
 }

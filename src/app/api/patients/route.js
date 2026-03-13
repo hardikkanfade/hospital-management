@@ -6,24 +6,37 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 export async function POST(request) {
     try {
         const formData = await request.formData();
-        const patientName = formData.get('name');
-        const patientAge = formData.get('age');
-        const patientGender = formData.get('gender');
-        const contact = formData.get('contact');
-        const files = formData.getAll('testResults');
-
         const patientId = Date.now().toString();
+
+        // Extract all text fields and checkboxes
         const patientData = {
             id: patientId,
-            name: patientName,
-            age: patientAge,
-            gender: patientGender,
-            contact: contact,
             registeredAt: new Date().toISOString(),
             testResults: []
         };
 
+        for (const [key, value] of formData.entries()) {
+            if (key === 'testResults' || key === 'photo') continue;
+            // Handle multiple values for same key (like checkboxes if needed, though here we have unique names)
+            patientData[key] = value;
+        }
+
+        // Handle Photograph if present
+        const photo = formData.get('photo');
+        if (photo && photo.size > 0) {
+            const photoBuffer = Buffer.from(await photo.arrayBuffer());
+            const photoFileName = `patients/${patientId}/photo-${photo.name}`;
+            await s3Client.send(new PutObjectCommand({
+                Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
+                Key: photoFileName,
+                Body: photoBuffer,
+                ContentType: photo.type
+            }));
+            patientData.photoUrl = photoFileName;
+        }
+
         // Upload files to S3
+        const files = formData.getAll('testResults');
         for (const file of files) {
             if (file.size > 0) {
                 const buffer = Buffer.from(await file.arrayBuffer());

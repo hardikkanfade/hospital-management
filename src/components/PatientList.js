@@ -79,12 +79,12 @@ export default function PatientList({ patients, loading }) {
                                     <div className="flex items-center gap-6">
                                         <div className="flex flex-col">
                                             <span className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">Age</span>
-                                            <span className="text-xs font-black text-slate-700">{patient.age} Yrs</span>
+                                            <span className="text-xs font-black text-slate-700">{patient.age || 'N/A'} {patient.age ? 'Yrs' : ''}</span>
                                         </div>
                                         <div className="w-px h-6 bg-slate-200"></div>
                                         <div className="flex flex-col">
                                             <span className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">Gender</span>
-                                            <span className="text-xs font-black text-slate-700">{patient.gender}</span>
+                                            <span className="text-xs font-black text-slate-700">{patient.gender || 'N/A'}</span>
                                         </div>
                                     </div>
                                 </td>

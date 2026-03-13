@@ -2,35 +2,59 @@
 
 import Link from 'next/link';
 
-export default function DashboardHero() {
+export default function HospitalHero() {
     return (
-        <div className="hero-gradient animate-slide-up shadow-2xl shadow-indigo-200">
-            <div className="relative z-10 max-w-2xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 mb-6">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span className="text-[10px] font-black uppercase tracking-widest text-white/90">Hospital Command Center Active</span>
-                </div>
-                <h2 className="text-5xl font-black mb-4 leading-tight tracking-tighter">
-                    Good Morning,<br />
-                    <span className="text-indigo-200">Dr. Kanfade</span>
-                </h2>
-                <p className="text-lg text-indigo-100 font-medium opacity-90 leading-relaxed mb-10">
-                    Welcome back to VitalSync. Your clinical dashboard is synchronized with real-time patient data and AWS S3 storage.
-                </p>
-                <div className="flex gap-4">
-                    <Link href="/add-patient" className="btn-primary bg-white text-indigo-600 hover:bg-slate-50 hover:text-indigo-700 hover:shadow-xl hover:shadow-white/10">
-                        Register New Patient
-                    </Link>
-                    <div className="px-6 py-3 rounded-xl border border-white/20 bg-white/5 text-sm font-bold flex items-center gap-2 backdrop-blur-sm text-white">
-                        <span>🛡️</span> HIPAA Secure S3
+        <div style={{
+            minHeight: '100vh',
+            width: '100%',
+            background: 'linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url("https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2053&auto=format&fit=crop")',
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            display: 'flex',
+            alignItems: 'center',
+            color: 'white'
+        }}>
+            <div className="container px-4">
+                <div className="row">
+                    <div className="col-lg-7">
+                        {/* Status Badge */}
+                        <div className="d-inline-flex align-items-center mb-4 px-3 py-2 rounded-pill shadow-sm"
+                            style={{ background: 'rgba(255, 255, 255, 0.1)', border: '1px solid rgba(255, 255, 255, 0.2)', backdropFilter: 'blur(10px)' }}>
+                            <span className="bg-success rounded-circle me-2" style={{ width: '8px', height: '8px', display: 'inline-block', boxShadow: '0 0 10px #198754' }}></span>
+                            <small className="text-uppercase fw-bold tracking-widest" style={{ fontSize: '0.7rem', letterSpacing: '2px' }}>
+                                System Online: Command Center Active
+                            </small>
+                        </div>
+
+                        {/* Heading */}
+                        <h1 className="display-2 fw-bold mb-4" style={{ letterSpacing: '-2px', lineHeight: '1.1' }}>
+                            VitalSync <span style={{ color: '#818cf8' }}>Operational</span> Overview
+                        </h1>
+
+                        {/* Description */}
+                        <p className="lead mb-5 opacity-75 fw-light" style={{ fontSize: '1.25rem', maxWidth: '600px' }}>
+                            Precision care coordination powered by real-time patient analytics and HIPAA-compliant cloud synchronization.
+                        </p>
+
+                        {/* Action Buttons */}
+                        <div className="d-flex flex-wrap gap-3">
+                            <Link href="/add-patient" className="btn btn-primary btn-lg px-4 py-3 fw-bold shadow" style={{ backgroundColor: '#4f46e5', border: 'none' }}>
+                                + Register New Patient
+                            </Link>
+
+                            <Link href="/patients" className="btn btn-outline-light btn-lg px-4 py-3 fw-bold" style={{ backdropFilter: 'blur(5px)' }}>
+                                View Patient Directory
+                            </Link>
+                        </div>
+
+                        {/* Trust Bar */}
+                        <div className="mt-5 d-flex align-items-center gap-4 opacity-50">
+                            <div className="small"><span className="me-2">🛡️</span> HIPAA Secure</div>
+                            <div className="small"><span className="me-2">☁️</span> AWS S3 Encrypted</div>
+                            <div className="small"><span className="me-2">⚡</span> Real-time Sync</div>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            {/* Abstract Decorative Elements */}
-            <div className="absolute top-0 right-0 w-1/3 h-full opacity-20 pointer-events-none">
-                <div className="absolute top-10 right-10 w-64 h-64 bg-white rounded-full blur-3xl"></div>
-                <div className="absolute bottom-10 right-20 w-48 h-48 bg-indigo-300 rounded-full blur-2xl"></div>
             </div>
         </div>
     );
