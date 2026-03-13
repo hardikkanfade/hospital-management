@@ -7,51 +7,40 @@ export default function Sidebar() {
     const pathname = usePathname();
 
     const menuItems = [
-        { href: '/', label: 'Overview', icon: '🏠' },
-        { href: '/add-patient', label: 'Add patient', icon: '➕' },
-        { href: '/patients2', label: 'Patients', icon: '👥' },
-        { href: '/appointments', label: 'Appointments', icon: '📅' },
-        { href: '/prescriptions', label: 'Prescriptions', icon: '🧾' },
-        { href: '/lab-notes', label: 'Lab Notes', icon: '🧪' },
-        { href: '/profile', label: 'Profile', icon: '👤' },
+        { href: '/', label: 'Command Center', icon: '⚡' },
+        { href: '/add-patient', label: 'Patient Registry', icon: '📝' },
     ];
 
     return (
-        <aside className="sidebar shadow-sm">
-            <div className="flex items-center gap-3 mb-10 px-1">
-                <div className="w-11 h-11 bg-indigo-600 rounded-2xl flex items-center justify-center text-xl shadow-md shadow-indigo-200/70">
-                    <span className="text-white">🏥</span>
+        <aside className="sidebar shadow-lg">
+            <div className="flex items-center gap-3 mb-12 px-2">
+                <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-2xl shadow-lg shadow-indigo-200">
+                    🏥
                 </div>
                 <div>
-                    <h1 className="text-[18px] font-semibold text-slate-900 tracking-tight">
-                        Ward console
-                    </h1>
+                    <h1 className="text-xl font-black text-gray-900 tracking-tighter uppercase">VitalSync</h1>
                     <div className="flex items-center gap-1.5 mt-0.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <p className="text-[11px] text-slate-400">
-                            Live patient list
-                        </p>
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Enterprise v2.0</p>
                     </div>
                 </div>
             </div>
 
-            <nav className="space-y-1 text-sm">
+            <nav className="space-y-2">
                 {menuItems.map((item) => {
                     const isActive = pathname === item.href;
                     return (
                         <Link
                             key={item.href}
                             href={item.href}
-                            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-colors group ${isActive
-                                ? 'bg-slate-900 text-slate-50'
-                                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                            className={`flex items-center gap-4 px-5 py-4 rounded-2xl transition-all font-bold text-sm group ${isActive
+                                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
+                                : 'text-gray-500 hover:bg-white hover:text-indigo-600 hover:shadow-sm'
                                 }`}
                         >
-                            <span className="text-base opacity-80">{item.icon}</span>
-                            <span className="font-medium">{item.label}</span>
-                            {isActive && (
-                                <span className="ml-auto h-5 w-1 rounded-full bg-slate-50/80" />
-                            )}
+                            <span className={`text-lg transition-transform duration-300 group-hover:scale-110`}>{item.icon}</span>
+                            <span>{item.label}</span>
+                            {isActive && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-indigo-200"></div>}
                         </Link>
                     );
                 })}
