@@ -10,7 +10,9 @@ export default function Sidebar() {
     const menuItems = [
         { href: '/', label: 'Dashboard', icon: '📊' },
         { href: '/patients', label: 'Patients', icon: '👥' },
+        { href: '/doctors', label: 'Doctors', icon: '🩺' },
         { href: '/add-patient', label: 'Add Record', icon: '➕' },
+        { href: '/add-doctor', label: 'Add Doctor', icon: '👨‍⚕️' },
         { href: '/appointments', label: 'Appointments', icon: '📅' }
     ];
 
