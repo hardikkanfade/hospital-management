@@ -12,8 +12,8 @@ export default function SidebarWrapper({ children }) {
   return (
     <>
       <Sidebar />
-      <div className="main-content" style={{ paddingLeft: '320px', minHeight: '100vh' }}>
-        <div className="container-fluid py-4">
+      <div className="main-content" style={{ minHeight: '100vh' }}>
+        <div className="container-fluid">
           {children}
         </div>
       </div>

@@ -35,19 +35,38 @@ export default function PatientsPage() {
                 <h1 className="h2 fw-900 m-0 text-white">Patient Directory</h1>
             </div>
 
-            <div className="card shadow-lg border-0 mb-4 overflow-hidden" style={{ backgroundColor: '#1e293b' }}>
+            <div className="card shadow-2xl border-0 mb-5 overflow-hidden" style={{ backgroundColor: '#1e293b', border: '1px solid rgba(255, 255, 255, 0.05)' }}>
                 <div className="card-body p-4">
-                    <div className="relative">
+                    <div className="position-relative d-flex align-items-center">
+                        <span className="position-absolute ms-3 text-secondary" style={{ fontSize: '1.2rem' }}>🔍</span>
                         <input
                             type="text"
                             placeholder="Unlock records by Name, System ID, or National ID (Aadhaar)..."
-                            className="form-control form-control-lg bg-dark border-secondary text-white rounded-4 px-4 py-3"
+                            className="form-control form-control-lg text-white rounded-4 ps-5 py-3 search-input"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
+                            style={{ 
+                                backgroundColor: '#0f172a', 
+                                border: '1px solid #334155',
+                                fontSize: '1rem',
+                                fontWeight: '600'
+                            }}
                         />
                     </div>
                 </div>
             </div>
+
+            <style jsx>{`
+                .search-input:focus {
+                    background-color: #0c121e !important;
+                    border-color: #6366f1 !important;
+                    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2) !important;
+                }
+                .search-input::placeholder {
+                    color: #475569;
+                    font-weight: 500;
+                }
+            `}</style>
 
             <PatientList
                 patients={patients}

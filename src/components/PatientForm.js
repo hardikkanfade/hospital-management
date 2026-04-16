@@ -115,12 +115,12 @@ export default function PatientForm({ onPatientAdded }) {
                                 </h5>
                                 <div className="row g-4">
                                     <div className="col-md-6">
-                                        <label className="form-label small fw-800 text-secondary">FULL LEGAL NAME *</label>
-                                        <input name="name" type="text" required className="form-control bg-dark border-secondary text-white rounded-3" placeholder="e.g. Johnathan Doe" />
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Full Legal Name *</label>
+                                        <input name="name" type="text" required className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" placeholder="e.g. Johnathan Doe" />
                                     </div>
                                     <div className="col-md-3">
-                                        <label className="form-label small fw-800 text-secondary">ID TYPE</label>
-                                        <select name="nationalIdType" className="form-select bg-dark border-secondary text-white rounded-3">
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>ID Type</label>
+                                        <select name="nationalIdType" className="form-select bg-dark text-white rounded-3 border-slate-700 py-2">
                                             <option value="Aadhaar">Aadhaar</option>
                                             <option value="Voter ID">Voter ID</option>
                                             <option value="Passport">Passport</option>
@@ -128,28 +128,28 @@ export default function PatientForm({ onPatientAdded }) {
                                         </select>
                                     </div>
                                     <div className="col-md-3">
-                                        <label className="form-label small fw-800 text-secondary">NATIONAL ID NO.</label>
-                                        <input name="nationalId" type="text" className="form-control bg-dark border-secondary text-white rounded-3" placeholder="0000 0000 0000" />
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>National ID No.</label>
+                                        <input name="nationalId" type="text" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" placeholder="0000 0000 0000" />
                                     </div>
                                     <div className="col-md-4">
-                                        <label className="form-label small fw-800 text-secondary">DATE OF BIRTH</label>
-                                        <input name="dob" type="date" className="form-control bg-dark border-secondary text-white rounded-3" />
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Date of Birth</label>
+                                        <input name="dob" type="date" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" />
                                     </div>
                                     <div className="col-md-2">
-                                        <label className="form-label small fw-800 text-secondary">AGE</label>
-                                        <input name="age" type="number" className="form-control bg-dark border-secondary text-white rounded-3" />
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Age</label>
+                                        <input name="age" type="number" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" />
                                     </div>
                                     <div className="col-md-3">
-                                        <label className="form-label small fw-800 text-secondary">GENDER</label>
-                                        <select name="gender" className="form-select bg-dark border-secondary text-white rounded-3">
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Gender</label>
+                                        <select name="gender" className="form-select bg-dark text-white rounded-3 border-slate-700 py-2">
                                             <option value="Male">Male</option>
                                             <option value="Female">Female</option>
                                             <option value="Other">Other</option>
                                         </select>
                                     </div>
                                     <div className="col-md-3">
-                                        <label className="form-label small fw-800 text-secondary">BLOOD GROUP</label>
-                                        <select name="bloodGroup" className="form-select bg-dark border-secondary text-white rounded-3">
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Blood Group</label>
+                                        <select name="bloodGroup" className="form-select bg-dark text-white rounded-3 border-slate-700 py-2">
                                             <option value="A+">A+</option><option value="B+">B+</option>
                                             <option value="O+">O+</option><option value="AB+">AB+</option>
                                         </select>
@@ -164,28 +164,28 @@ export default function PatientForm({ onPatientAdded }) {
                                 </h5>
                                 <div className="row g-4">
                                     <div className="col-md-6">
-                                        <label className="form-label small fw-800 text-secondary">CONTACT NUMBER *</label>
-                                        <input name="contact" type="tel" required className="form-control bg-dark border-secondary text-white rounded-3" placeholder="+91" />
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Contact Number *</label>
+                                        <input name="contact" type="tel" required className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" placeholder="+91" />
                                     </div>
                                     <div className="col-md-6">
-                                        <label className="form-label small fw-800 text-secondary">EMAIL ADDRESS</label>
-                                        <input name="email" type="email" className="form-control bg-dark border-secondary text-white rounded-3" placeholder="patient@cloud.com" />
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Email Address</label>
+                                        <input name="email" type="email" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" placeholder="patient@cloud.com" />
                                     </div>
                                     <div className="col-md-12">
-                                        <label className="form-label small fw-800 text-secondary">STREET ADDRESS</label>
-                                        <input name="street" type="text" className="form-control bg-dark border-secondary text-white rounded-3" />
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Street Address</label>
+                                        <input name="street" type="text" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" />
                                     </div>
                                     <div className="col-md-4">
-                                        <label className="form-label small fw-800 text-secondary">CITY</label>
-                                        <input name="city" type="text" className="form-control bg-dark border-secondary text-white rounded-3" />
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>City</label>
+                                        <input name="city" type="text" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" />
                                     </div>
                                     <div className="col-md-4">
-                                        <label className="form-label small fw-800 text-secondary">STATE</label>
-                                        <input name="state" type="text" className="form-control bg-dark border-secondary text-white rounded-3" />
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>State</label>
+                                        <input name="state" type="text" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" />
                                     </div>
                                     <div className="col-md-4">
-                                        <label className="form-label small fw-800 text-secondary">ZIP CODE</label>
-                                        <input name="zip" type="text" className="form-control bg-dark border-secondary text-white rounded-3" />
+                                        <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Zip Code</label>
+                                        <input name="zip" type="text" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" />
                                     </div>
                                 </div>
                             </section>
@@ -197,12 +197,12 @@ export default function PatientForm({ onPatientAdded }) {
                                             III. Clinical Assessment
                                         </h5>
                                         <div className="mb-4">
-                                            <label className="form-label small fw-800 text-secondary">PAST MEDICAL DISEASES</label>
-                                            <textarea name="pastDiseases" className="form-control bg-dark border-secondary text-white rounded-3" rows="3"></textarea>
+                                            <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Past Medical Diseases</label>
+                                            <textarea name="pastDiseases" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" rows="3"></textarea>
                                         </div>
                                         <div className="mb-4">
-                                            <label className="form-label small fw-800 text-secondary">CHRONIC CONDITIONS</label>
-                                            <div className="p-3 bg-dark border border-secondary rounded-3">
+                                            <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Chronic Conditions</label>
+                                            <div className="p-3 bg-dark border border-slate-700 rounded-3">
                                                 {['Diabetes', 'Hypertension', 'Asthma'].map((cond) => (
                                                     <div key={cond} className="form-check">
                                                         <input className="form-check-input" type="checkbox" name={cond.toLowerCase()} id={cond} />
@@ -219,12 +219,12 @@ export default function PatientForm({ onPatientAdded }) {
                                             IV. Medications & Allergies
                                         </h5>
                                         <div className="mb-4">
-                                            <label className="form-label small fw-800 text-secondary">KNOWN ALLERGIES</label>
-                                            <textarea name="allergies" className="form-control bg-dark border-secondary text-white rounded-3" rows="3" placeholder="List all drug/food allergies..."></textarea>
+                                            <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Known Allergies</label>
+                                            <textarea name="allergies" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" rows="3" placeholder="List all drug/food allergies..."></textarea>
                                         </div>
                                         <div className="mb-4">
-                                            <label className="form-label small fw-800 text-secondary">CURRENT MEDICATIONS</label>
-                                            <textarea name="medications" className="form-control bg-dark border-secondary text-white rounded-3" rows="3"></textarea>
+                                            <label className="form-label small fw-900 text-info uppercase" style={{ letterSpacing: '1px' }}>Current Medications</label>
+                                            <textarea name="medications" className="form-control bg-dark text-white rounded-3 border-slate-700 py-2" rows="3"></textarea>
                                         </div>
                                     </section>
                                 </div>

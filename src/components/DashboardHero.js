@@ -7,35 +7,37 @@ export default function HospitalHero() {
     const { data: session } = useSession();
 
     return (
-        <div className="rounded-4 overflow-hidden mb-5 position-relative shadow-lg" style={{
-            height: '400px',
-            background: 'linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.9)), url("https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2053&auto=format&fit=crop")',
+        <div className="rounded-5 overflow-hidden mb-5 position-relative shadow-2xl" style={{
+            height: '600px',
+            background: 'linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.85)), url("https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2053&auto=format&fit=crop")',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             display: 'flex',
             alignItems: 'center',
-            color: 'white'
+            color: 'white',
+            border: '1px solid rgba(255, 255, 255, 0.1)'
         }}>
-            <div className="p-5">
-                <div className="row">
-                    <div className="col-lg-8">
+            <div className="px-5 py-5 w-100">
+                <div className="row align-items-center">
+                    <div className="col-lg-10 col-xl-8">
                         {/* Status Badge */}
-                        <div className="d-inline-flex align-items-center mb-4 px-3 py-2 rounded-pill shadow-sm"
-                            style={{ background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', backdropFilter: 'blur(10px)' }}>
-                            <span className="bg-success rounded-circle me-2" style={{ width: '8px', height: '8px', display: 'inline-block', boxShadow: '0 0 10px #10b981' }}></span>
-                            <small className="text-uppercase fw-900 tracking-widest text-secondary" style={{ fontSize: '0.65rem', letterSpacing: '2px' }}>
+                        <div className="d-inline-flex align-items-center mb-5 px-4 py-2 rounded-pill shadow-sm"
+                            style={{ background: 'rgba(99, 102, 241, 0.15)', border: '1px solid rgba(99, 102, 241, 0.3)', backdropFilter: 'blur(12px)' }}>
+                            <span className="bg-success rounded-circle me-2 animate-pulse" style={{ width: '10px', height: '10px', display: 'inline-block', boxShadow: '0 0 15px #10b981' }}></span>
+                            <small className="text-uppercase fw-900 tracking-widest text-white" style={{ fontSize: '0.75rem', letterSpacing: '3px' }}>
                                 Multi-Tenant Secure Node Active
                             </small>
                         </div>
 
                         {/* Heading */}
-                        <h1 className="display-4 fw-900 mb-3 tracking-tighter" style={{ lineHeight: '1.1' }}>
-                            VitalSync / <span style={{ color: '#6366f1' }}>MedDash</span> Intelligence
+                        <h1 className="display-2 fw-900 mb-4 tracking-tighter" style={{ lineHeight: '1', letterSpacing: '-2px' }}>
+                            VitalSync / <span className="text-primary-gradient" style={{ color: '#818cf8' }}>MedDash</span> <br />
+                            <span className="opacity-90">Intelligence Platform</span>
                         </h1>
 
                         {/* Description */}
-                        <p className="lead mb-4 text-secondary fw-700" style={{ fontSize: '1.1rem', maxWidth: '600px' }}>
-                            Modern hospital management with **AWS KMS** identity protection, **RDS** reliability, and dual-biometric emergency access governance.
+                        <p className="lead mb-5 text-secondary fw-600 opacity-80" style={{ fontSize: '1.4rem', maxWidth: '750px', lineHeight: '1.6' }}>
+                            Next-generation clinical governance with AWS KMS-hardened identity protection, real-time RDS synchronization, and biometric emergency protocols.
                         </p>
 
                         {/* Action Buttons */}

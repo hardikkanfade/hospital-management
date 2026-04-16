@@ -109,7 +109,7 @@ export default function Sidebar() {
                 border: '1px solid #334155'
             }}>
                 <div style={{ marginBottom: '15px' }}>
-                    <p style={{ margin: '0', fontSize: '11px', color: '#64748b', fontWeight: '900', letterSpacing: '1.5px' }}>
+                    <p style={{ margin: '0', fontSize: '11px', color: 'var(--text-muted)', fontWeight: '900', letterSpacing: '1.5px' }}>
                         LOGGED IN AS
                     </p>
                     <p style={{ margin: '0', fontSize: '15px', color: '#ffffff', fontWeight: '800' }}>
