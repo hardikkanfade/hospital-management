@@ -1,6 +1,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Sidebar from "@/components/Sidebar";
+import { Providers } from "@/components/Providers";
+import SidebarWrapper from "@/components/SidebarWrapper";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -22,12 +23,11 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className={inter.className}>
-        <Sidebar />
-        <div className="main-content">
-          <div className="max-w-6xl mx-auto">
+        <Providers>
+          <SidebarWrapper>
             {children}
-          </div>
-        </div>
+          </SidebarWrapper>
+        </Providers>
       </body>
     </html>
   );

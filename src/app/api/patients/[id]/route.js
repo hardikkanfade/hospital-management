@@ -2,37 +2,61 @@ import { NextResponse } from 'next/server';
 import { s3Client } from '@/lib/s3';
 import { GetObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { query } from '@/lib/db';
+import { requireRole } from '@/lib/auth';
+import { decryptID } from '@/lib/kms';
 
 export async function GET(request, { params }) {
     try {
         const { id } = await params;
-        const key = `patients/${id}/data.json`;
+        const session = await requireRole('hospital_admin', 'receptionist', 'super_admin', 'doctor', 'compliance_officer');
+        const hospitalId = session.user.hospital_id;
 
-        const getObjCommand = new GetObjectCommand({
-            Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-            Key: key
-        });
+        const res = await query(
+            "SELECT * FROM patients WHERE id = $1 AND hospital_id = $2",
+            [id, hospitalId]
+        );
 
-        const response = await s3Client.send(getObjCommand);
-        const bodyContents = await response.Body.transformToString();
-        const data = JSON.parse(bodyContents);
-
-        // Generate presigned URLs for all test results
-        if (data.testResults && data.testResults.length > 0) {
-            const signedResults = await Promise.all(
-                data.testResults.map(async (fileKey) => {
-                    const signCommand = new GetObjectCommand({
-                        Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-                        Key: fileKey
-                    });
-                    const url = await getSignedUrl(s3Client, signCommand, { expiresIn: 3600 });
-                    return { key: fileKey, url };
-                })
-            );
-            data.signedTestResults = signedResults;
+        if (res.rows.length === 0) {
+            return NextResponse.json({ error: "Patient not found" }, { status: 404 });
         }
 
-        return NextResponse.json(data);
+        const patient = res.rows[0];
+
+        // Decrypt National ID if user has permission
+        if (patient.national_id_encrypted && ['hospital_admin', 'doctor', 'super_admin'].includes(session.user.role)) {
+            patient.national_id_plain = await decryptID(patient.national_id_encrypted);
+        }
+
+        // Fetch test results
+        const testsRes = await query(
+            "SELECT * FROM test_results WHERE patient_id = $1 AND hospital_id = $2 ORDER BY uploaded_at DESC",
+            [id, hospitalId]
+        );
+
+        const testResults = testsRes.rows;
+
+        // Generate presigned URLs for test results
+        const signedTestResults = await Promise.all(
+            testResults.map(async (test) => {
+                const signCommand = new GetObjectCommand({
+                    Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
+                    Key: test.file_key
+                });
+                const url = await getSignedUrl(s3Client, signCommand, { expiresIn: 3600 });
+                return { ...test, url };
+            })
+        );
+
+        patient.signedTestResults = signedTestResults;
+
+        // Log Data Access
+        await query(
+            "INSERT INTO data_access_log (hospital_id, accessor_id, patient_id, access_type, ip_address) VALUES ($1, $2, $3, $4, $5)",
+            [hospitalId, session.user.id, id, 'normal', request.headers.get('x-forwarded-for') || '127.0.0.1']
+        );
+
+        return NextResponse.json(patient);
     } catch (error) {
         console.error('Error fetching patient details:', error);
         return NextResponse.json({ error: error.message }, { status: 404 });
@@ -42,48 +66,52 @@ export async function GET(request, { params }) {
 export async function PUT(request, { params }) {
     try {
         const { id } = await params;
+        const session = await requireRole('hospital_admin', 'doctor', 'super_admin');
+        const hospitalId = session.user.hospital_id;
+
         const formData = await request.formData();
         const age = formData.get('age');
         const contact = formData.get('contact');
+        const address = formData.get('address');
         const newFiles = formData.getAll('newTestResults');
 
-        // 1. Fetch existing data
-        const getCommand = new GetObjectCommand({
-            Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-            Key: `patients/${id}/data.json`
-        });
-        const currentRes = await s3Client.send(getCommand);
-        const currentData = JSON.parse(await currentRes.Body.transformToString());
+        // Fetch old values for audit
+        const oldRes = await query("SELECT * FROM patients WHERE id = $1 AND hospital_id = $2", [id, hospitalId]);
+        const oldVal = oldRes.rows[0];
 
-        // 2. Update metadata
-        if (age) currentData.age = age;
-        if (contact) currentData.contact = contact;
-        currentData.updatedAt = new Date().toISOString();
+        if (!oldVal) return NextResponse.json({ error: "Patient not found" }, { status: 404 });
 
-        // 3. Upload new files if any
+        // Update basic info
+        await query(
+            "UPDATE patients SET age = COALESCE($1, age), contact = COALESCE($2, contact), street = COALESCE($3, street) WHERE id = $4 AND hospital_id = $5",
+            [age, contact, address, id, hospitalId]
+        );
+
+        // Upload new files if any
         for (const file of newFiles) {
-            if (file.size > 0) {
+            if (file instanceof File && file.size > 0) {
                 const buffer = Buffer.from(await file.arrayBuffer());
-                const fileName = `patients/${id}/${Date.now()}-${file.name}`;
+                const fileKey = `patients/${id}/${Date.now()}-${file.name}`;
 
                 await s3Client.send(new PutObjectCommand({
                     Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-                    Key: fileName,
+                    Key: fileKey,
                     Body: buffer,
                     ContentType: file.type
                 }));
 
-                currentData.testResults.push(fileName);
+                await query(
+                    "INSERT INTO test_results (hospital_id, patient_id, test_name, file_key) VALUES ($1, $2, $3, $4)",
+                    [hospitalId, id, file.name, fileKey]
+                );
             }
         }
 
-        // 4. Save updated data back to S3
-        await s3Client.send(new PutObjectCommand({
-            Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-            Key: `patients/${id}/data.json`,
-            Body: JSON.stringify(currentData),
-            ContentType: 'application/json'
-        }));
+        // Audit Log
+        await query(
+            "INSERT INTO audit_log (hospital_id, actor_id, action, table_name, record_id, old_value, new_value) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+            [hospitalId, session.user.id, 'UPDATE_PATIENT', 'patients', id, JSON.stringify(oldVal), JSON.stringify({ age, contact, address })]
+        );
 
         return NextResponse.json({ success: true });
     } catch (error) {

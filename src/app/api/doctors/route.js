@@ -1,24 +1,56 @@
 import { NextResponse } from 'next/server';
 import { s3Client } from '@/lib/s3';
-import { PutObjectCommand, ListObjectsV2Command, GetObjectCommand } from '@aws-sdk/client-s3';
+import { PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { query } from '@/lib/db';
+import { requireRole } from '@/lib/auth';
+import bcrypt from 'bcryptjs';
 
 export async function POST(request) {
     try {
+        const session = await requireRole('hospital_admin', 'super_admin');
+        const hospitalId = session.user.hospital_id;
+
         const formData = await request.formData();
-        const doctorId = Date.now().toString();
+        
+        const name = formData.get('name');
+        const email = formData.get('email');
+        const specialization = formData.get('specialization');
+        const licenseNumber = formData.get('licenseNumber');
+        const experience = formData.get('experience');
+        const qualifications = formData.get('qualifications');
+        const gender = formData.get('gender');
+        const contact = formData.get('contact');
+        const consultationFee = formData.get('consultationFee');
+        const availabilityDays = formData.get('availabilityDays');
+        
+        // Auto-generate a password for the doctor (they should change it on first login)
+        const tempPassword = Math.random().toString(36).slice(-8);
+        const passwordHash = bcrypt.hashSync(tempPassword, 10);
 
-        const doctorData = {
-            id: doctorId,
-            registeredAt: new Date().toISOString(),
-            documents: []
-        };
+        // 1. Create User
+        const userRes = await query(
+            "INSERT INTO users (hospital_id, name, email, password_hash, role) VALUES ($1, $2, $3, $4, $5) RETURNING id",
+            [hospitalId, name, email, passwordHash, 'doctor']
+        );
+        const userId = userRes.rows[0].id;
 
-        for (const [key, value] of formData.entries()) {
-            if (key === 'documents' || key === 'photo') continue;
-            doctorData[key] = value;
-        }
+        // 2. Create Doctor Profile
+        const docRes = await query(
+            `INSERT INTO doctor_profiles (
+                hospital_id, user_id, name, specialization, license_number, 
+                experience, qualifications, gender, contact, email, 
+                consultation_fee, availability_days
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id`,
+            [
+                hospitalId, userId, name, specialization, licenseNumber,
+                experience, qualifications, gender, contact, email,
+                consultationFee, availabilityDays
+            ]
+        );
+        const doctorId = docRes.rows[0].id;
 
+        // Handle Photograph
         const photo = formData.get('photo');
         if (photo && photo.size > 0) {
             const photoBuffer = Buffer.from(await photo.arrayBuffer());
@@ -29,34 +61,34 @@ export async function POST(request) {
                 Body: photoBuffer,
                 ContentType: photo.type
             }));
-            doctorData.photoUrl = photoFileName;
+            await query("UPDATE doctor_profiles SET photo_url = $1 WHERE id = $2", [photoFileName, doctorId]);
         }
 
+        // Handle Documents (License etc)
         const files = formData.getAll('documents');
         for (const file of files) {
-            if (file.size > 0) {
+            if (file instanceof File && file.size > 0) {
                 const buffer = Buffer.from(await file.arrayBuffer());
-                const fileName = `doctors/${doctorId}/${Date.now()}-${file.name}`;
+                const fileKey = `doctors/${doctorId}/doc-${Date.now()}-${file.name}`;
 
                 await s3Client.send(new PutObjectCommand({
                     Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-                    Key: fileName,
+                    Key: fileKey,
                     Body: buffer,
                     ContentType: file.type
                 }));
-
-                doctorData.documents.push(fileName);
+                // We could store these in a separate doctor_documents table if needed, 
+                // but for now we'll just log it in audit.
             }
         }
 
-        await s3Client.send(new PutObjectCommand({
-            Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-            Key: `doctors/${doctorId}/data.json`,
-            Body: JSON.stringify(doctorData),
-            ContentType: 'application/json'
-        }));
+        // Audit Log
+        await query(
+            "INSERT INTO audit_log (hospital_id, actor_id, action, table_name, record_id, new_value) VALUES ($1, $2, $3, $4, $5, $6)",
+            [hospitalId, session.user.id, 'CREATE_DOCTOR', 'doctor_profiles', doctorId, JSON.stringify({ name, email, tempPassword })]
+        );
 
-        return NextResponse.json({ success: true, doctorId });
+        return NextResponse.json({ success: true, doctorId, tempPassword });
     } catch (error) {
         console.error('Error registering doctor:', error);
         return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -65,60 +97,24 @@ export async function POST(request) {
 
 export async function GET() {
     try {
-        const command = new ListObjectsV2Command({
-            Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-            Prefix: 'doctors/',
-        });
+        const session = await requireRole('hospital_admin', 'super_admin', 'receptionist', 'doctor', 'compliance_officer');
+        const hospitalId = session.user.hospital_id;
 
-        const { Contents } = await s3Client.send(command);
+        const res = await query(
+            "SELECT * FROM doctor_profiles WHERE hospital_id = $1 ORDER BY registered_at DESC",
+            [hospitalId]
+        );
 
-        if (!Contents) return NextResponse.json([]);
-
-        const doctorDataKeys = Contents.filter(c => c.Key.endsWith('/data.json')).map(c => c.Key);
-        const doctors = [];
-
-        for (const key of doctorDataKeys) {
-            try {
-                const getObjCommand = new GetObjectCommand({
+        const doctors = await Promise.all(res.rows.map(async (doc) => {
+            if (doc.photo_url) {
+                const signCommand = new GetObjectCommand({
                     Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-                    Key: key
+                    Key: doc.photo_url
                 });
-
-                const response = await s3Client.send(getObjCommand);
-                const bodyContents = await response.Body.transformToString();
-                const data = JSON.parse(bodyContents);
-
-                if (data.documents && data.documents.length > 0) {
-                    const signedResults = await Promise.all(
-                        data.documents.map(async (fileKey) => {
-                            const signCommand = new GetObjectCommand({
-                                Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-                                Key: fileKey
-                            });
-                            // URL expires in 1 hour
-                            const url = await getSignedUrl(s3Client, signCommand, { expiresIn: 3600 });
-                            return { key: fileKey, url };
-                        })
-                    );
-                    data.signedDocuments = signedResults;
-                }
-
-                if (data.photoUrl) {
-                    const signCommand = new GetObjectCommand({
-                        Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-                        Key: data.photoUrl
-                    });
-                    data.signedPhotoUrl = await getSignedUrl(s3Client, signCommand, { expiresIn: 3600 });
-                }
-
-                doctors.push(data);
-            } catch (err) {
-                console.error(`Error fetching data for ${key}:`, err);
+                doc.signedPhotoUrl = await getSignedUrl(s3Client, signCommand, { expiresIn: 3600 });
             }
-        }
-
-        // Sort by registeredAt desc
-        doctors.sort((a, b) => new Date(b.registeredAt) - new Date(a.registeredAt));
+            return doc;
+        }));
 
         return NextResponse.json(doctors);
     } catch (error) {

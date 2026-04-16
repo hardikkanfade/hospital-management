@@ -27,20 +27,20 @@ export default function Dashboard() {
 
   return (
     <main className="animate-slide-up">
-      <div className="space-y-12">
-        {/* Hero Section */}
+      <div className="space-y-12 pb-10">
         <DashboardHero />
-
-        {/* Analytics Section */}
-        {!loading && patients.length > 0 && (
-          <AnalyticsDashboard patients={patients} />
-        )}
-
-        {/* Patient Registry Section */}
-        <PatientList
-          patients={patients}
-          loading={loading}
-        />
+        <AnalyticsDashboard />
+        
+        <div className="mt-5">
+            <div className="mb-4">
+                <span className="text-secondary fw-900 small uppercase tracking-widest" style={{ letterSpacing: '2px' }}>Vitals Registry</span>
+                <h2 className="h3 fw-900 m-0 text-white">Recent Clinical Entries</h2>
+            </div>
+            <PatientList
+                patients={patients}
+                loading={loading}
+            />
+        </div>
       </div>
     </main>
   );

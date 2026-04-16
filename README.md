@@ -1,36 +1,62 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# VitalSync / MedDash 🏥
 
-## Getting Started
+**VitalSync** is a high-fidelity, multi-tenant Hospital Management System built with **Next.js**, **PostgreSQL**, and **AWS Cloud Services**. It modernizes clinical workflows with a focus on data security, real-time analytics, and role-based access control.
 
-First, run the development server:
+![Vibrant Dashboard Demo](https://images.unsplash.com/photo-1504868584819-f8e90526ef79?q=80&w=2070&auto=format&fit=crop)
 
+## ✨ Core Features
+
+- **🔐 Enterprise Security**: Integrated with **AWS KMS** for patient identity encryption and **Dual Biometric** emergency access protocols.
+- **📊 Real-time Intelligence**: Interactive clinical dashboards providing insights into demographics, ward occupancy, and financial throughput.
+- **🏥 Visual Logistics**: Grid-based **Ward & Bed Management** for real-time tracking of inpatient capacity.
+- **💰 Automated Revenue Cycle**: Built-in billing system with automated **PDF Invoice Generation** upon encounter completion.
+- **👥 Advanced RBAC**: Permission-driven interfaces for Super Admins, Doctors, Compliance Officers, and more.
+- **🏛️ Audit Fidelity**: Every sensitive record interaction is cryptographically logged for compliance reviews.
+
+## 🛠️ Tech Stack
+
+- **Framework**: Next.js 16 (App Router), React 19
+- **Database**: PostgreSQL (AWS RDS)
+- **Styling**: Tailwind CSS v4, Bootstrap 5, Glassmorphism Aesthetics
+- **Cloud**: AWS S3 (Artifacts), AWS KMS (Encryption), AWS EC2 (Hosting)
+- **Auth**: NextAuth.js v5 (JWT Strategy)
+- **DevOps**: Docker, Docker Compose
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Docker & Docker Compose
+- AWS Account (S3, KMS, RDS)
+
+### Step 1: Clone the Repository
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/hardikkanfade/hospital-management.git
+cd hospital-management
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Step 2: Configure Environment
+Copy `.env.example` to `.env` and fill in your AWS and Database credentials. Refer to `AWS_CONFIGURATION_GUIDE.md` for detailed instructions.
+```bash
+cp .env.example .env
+```
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+### Step 3: Launch with Docker
+```bash
+docker-compose up -d --build
+```
+Access the dashboard at `http://localhost:3000`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 📜 Documentation
+- [AWS Configuration Guide](./AWS_CONFIGURATION_GUIDE.md) - How to setup RDS, S3, and KMS.
+- [Deployment Guide](./DEPLOYMENT_EC2.md) - Instructions for hosting on AWS EC2.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 🛡️ Security First
+This application implements a "Break-Glass" emergency workflow. In critical scenarios, records can be decrypted only through dual biometric verification, with all events monitored by a specialized **Compliance Dashboard**.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 🤝 Contributing
+Contributions are welcome! Please follow the repository guidelines for pull requests.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 📄 License
+This project is for academic/demonstration purposes. Refer to LICENSE for full terms.

@@ -1,25 +1,84 @@
 import { NextResponse } from 'next/server';
 import { s3Client } from '@/lib/s3';
-import { PutObjectCommand, ListObjectsV2Command, GetObjectCommand } from '@aws-sdk/client-s3';
-import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { query } from '@/lib/db';
+import { requireRole } from '@/lib/auth';
+import { encryptID } from '@/lib/kms';
+import crypto from 'crypto';
+
+// Helper to create a consistent hash for searching/duplicate checks
+const getIDHash = (id) => crypto.createHash('sha256').update(id).digest('hex');
 
 export async function POST(request) {
     try {
+        const session = await requireRole('hospital_admin', 'receptionist', 'super_admin');
+        const hospitalId = session.user.hospital_id;
+
         const formData = await request.formData();
-        const patientId = Date.now().toString();
+        const nationalId = formData.get('nationalId');
+        const nationalIdType = formData.get('nationalIdType');
 
-        // Extract all text fields and checkboxes
-        const patientData = {
-            id: patientId,
-            registeredAt: new Date().toISOString(),
-            testResults: []
-        };
+        // CHANGE 3: Duplicate Check
+        if (nationalId) {
+            const nationalIdHash = getIDHash(nationalId);
+            const existing = await query(
+                "SELECT id, name FROM patients WHERE hospital_id = $1 AND national_id = $2",
+                [hospitalId, nationalIdHash]
+            );
 
-        for (const [key, value] of formData.entries()) {
-            if (key === 'testResults' || key === 'photo') continue;
-            // Handle multiple values for same key (like checkboxes if needed, though here we have unique names)
-            patientData[key] = value;
+            if (existing.rows.length > 0) {
+                return NextResponse.json({ 
+                    success: false, 
+                    warning: true,
+                    message: `A patient with this ID already exists: ${existing.rows[0].name} (ID: ${existing.rows[0].id})`,
+                    patient: existing.rows[0]
+                }, { status: 409 });
+            }
         }
+
+        // Encrypt National ID for storage
+        const nationalIdEncrypted = await encryptID(nationalId);
+        const nationalIdHash = nationalId ? getIDHash(nationalId) : null;
+
+        // Extract other fields
+        const name = formData.get('name');
+        const dob = formData.get('dob');
+        const age = formData.get('age');
+        const gender = formData.get('gender');
+        const bloodGroup = formData.get('bloodGroup');
+        const email = formData.get('email');
+        const contact = formData.get('contact');
+        const street = formData.get('street');
+        const city = formData.get('city');
+        const state = formData.get('state');
+        const zip = formData.get('zip');
+        const emergencyName = formData.get('emergencyName');
+        const emergencyRelation = formData.get('emergencyRelation');
+        const emergencyPhone = formData.get('emergencyPhone');
+        const pastDiseases = formData.get('pastDiseases');
+        const allergies = formData.get('allergies');
+        const medications = formData.get('medications');
+        const diabetes = formData.get('diabetes') === 'true';
+        const hypertension = formData.get('hypertension') === 'true';
+        const asthma = formData.get('asthma') === 'true';
+
+        // Insert into DB first to get UUID
+        const res = await query(
+            `INSERT INTO patients (
+                hospital_id, name, national_id, national_id_type, national_id_encrypted, 
+                dob, age, gender, blood_group, contact, email, street, city, state, zip, 
+                emergency_name, emergency_relation, emergency_phone, past_diseases, 
+                allergies, medications, diabetes, hypertension, asthma
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24) RETURNING id`,
+            [
+                hospitalId, name, nationalIdHash, nationalIdType, nationalIdEncrypted,
+                dob, age, gender, bloodGroup, contact, email, street, city, state, zip,
+                emergencyName, emergencyRelation, emergencyPhone, pastDiseases,
+                allergies, medications, diabetes, hypertension, asthma
+            ]
+        );
+
+        const patientId = res.rows[0].id;
 
         // Handle Photograph if present
         const photo = formData.get('photo');
@@ -32,95 +91,64 @@ export async function POST(request) {
                 Body: photoBuffer,
                 ContentType: photo.type
             }));
-            patientData.photoUrl = photoFileName;
+            await query("UPDATE patients SET photo_url = $1 WHERE id = $2", [photoFileName, patientId]);
         }
 
-        // Upload files to S3
+        // Upload Test Results to S3 and save to test_results table
         const files = formData.getAll('testResults');
         for (const file of files) {
-            if (file.size > 0) {
+            if (file instanceof File && file.size > 0) {
                 const buffer = Buffer.from(await file.arrayBuffer());
-                const fileName = `patients/${patientId}/${Date.now()}-${file.name}`;
+                const fileKey = `patients/${patientId}/${Date.now()}-${file.name}`;
 
                 await s3Client.send(new PutObjectCommand({
                     Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-                    Key: fileName,
+                    Key: fileKey,
                     Body: buffer,
                     ContentType: file.type
                 }));
 
-                patientData.testResults.push(fileName);
+                await query(
+                    "INSERT INTO test_results (hospital_id, patient_id, test_name, file_key) VALUES ($1, $2, $3, $4)",
+                    [hospitalId, patientId, file.name, fileKey]
+                );
             }
         }
 
-        // Upload patient metadata JSON to S3
-        await s3Client.send(new PutObjectCommand({
-            Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-            Key: `patients/${patientId}/data.json`,
-            Body: JSON.stringify(patientData),
-            ContentType: 'application/json'
-        }));
+        // CHANGE 1: Audit Log
+        await query(
+            "INSERT INTO audit_log (hospital_id, actor_id, action, table_name, record_id, new_value) VALUES ($1, $2, $3, $4, $5, $6)",
+            [hospitalId, session.user.id, 'CREATE_PATIENT', 'patients', patientId, JSON.stringify({ name })]
+        );
 
         return NextResponse.json({ success: true, patientId });
     } catch (error) {
         console.error('Error registering patient:', error);
-        return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+        return NextResponse.json({ success: false, error: error.message }, { status: error.message === 'Unauthorized' ? 401 : 500 });
     }
 }
 
-export async function GET() {
+export async function GET(request) {
     try {
-        const command = new ListObjectsV2Command({
-            Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-            Prefix: 'patients/',
-        });
+        const session = await requireRole('hospital_admin', 'receptionist', 'super_admin', 'doctor', 'compliance_officer');
+        const hospitalId = session.user.hospital_id;
 
-        const { Contents } = await s3Client.send(command);
+        const { searchParams } = new URL(request.url);
+        const search = searchParams.get('search');
+        
+        let sql = "SELECT * FROM patients WHERE hospital_id = $1";
+        const params = [hospitalId];
 
-        if (!Contents) return NextResponse.json([]);
-
-        // Get all patient data.json files
-        const patientDataKeys = Contents.filter(c => c.Key.endsWith('/data.json')).map(c => c.Key);
-        const patients = [];
-
-        for (const key of patientDataKeys) {
-            try {
-                // Get the JSON content directly from S3
-                const getObjCommand = new GetObjectCommand({
-                    Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-                    Key: key
-                });
-
-                const response = await s3Client.send(getObjCommand);
-                const bodyContents = await response.Body.transformToString();
-                const data = JSON.parse(bodyContents);
-
-                // For each test result, generate a presigned URL
-                if (data.testResults && data.testResults.length > 0) {
-                    const signedResults = await Promise.all(
-                        data.testResults.map(async (fileKey) => {
-                            const signCommand = new GetObjectCommand({
-                                Bucket: process.env.NEXT_PUBLIC_AWS_BUCKET_NAME,
-                                Key: fileKey
-                            });
-                            // URL expires in 1 hour
-                            const url = await getSignedUrl(s3Client, signCommand, { expiresIn: 3600 });
-                            return { key: fileKey, url };
-                        })
-                    );
-                    data.signedTestResults = signedResults;
-                }
-
-                patients.push(data);
-            } catch (err) {
-                console.error(`Error fetching data for ${key}:`, err);
-            }
+        if (search) {
+            const searchHash = getIDHash(search);
+            sql += " AND (name ILIKE $2 OR national_id = $3)";
+            params.push(`%${search}%`, searchHash);
         }
 
-        // Sort by registeredAt desc
-        patients.sort((a, b) => new Date(b.registeredAt) - new Date(a.registeredAt));
+        sql += " ORDER BY registered_at DESC";
 
-        return NextResponse.json(patients);
+        const res = await query(sql, params);
+        return NextResponse.json(res.rows);
     } catch (error) {
         console.error('Error fetching patients:', error);
         return NextResponse.json({ error: error.message }, { status: 500 });

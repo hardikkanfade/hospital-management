@@ -1,57 +1,65 @@
 'use client';
 
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 
 export default function HospitalHero() {
+    const { data: session } = useSession();
+
     return (
-        <div style={{
-            minHeight: '100vh',
-            width: '100%',
-            background: 'linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url("https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2053&auto=format&fit=crop")',
+        <div className="rounded-4 overflow-hidden mb-5 position-relative shadow-lg" style={{
+            height: '400px',
+            background: 'linear-gradient(rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.9)), url("https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?q=80&w=2053&auto=format&fit=crop")',
             backgroundSize: 'cover',
             backgroundPosition: 'center',
             display: 'flex',
             alignItems: 'center',
             color: 'white'
         }}>
-            <div className="container px-4">
+            <div className="p-5">
                 <div className="row">
-                    <div className="col-lg-7">
+                    <div className="col-lg-8">
                         {/* Status Badge */}
                         <div className="d-inline-flex align-items-center mb-4 px-3 py-2 rounded-pill shadow-sm"
-                            style={{ background: 'rgba(255, 255, 255, 0.1)', border: '1px solid rgba(255, 255, 255, 0.2)', backdropFilter: 'blur(10px)' }}>
-                            <span className="bg-success rounded-circle me-2" style={{ width: '8px', height: '8px', display: 'inline-block', boxShadow: '0 0 10px #198754' }}></span>
-                            <small className="text-uppercase fw-bold tracking-widest" style={{ fontSize: '0.7rem', letterSpacing: '2px' }}>
-                                System Online: Command Center Active
+                            style={{ background: 'rgba(255, 255, 255, 0.05)', border: '1px solid rgba(255, 255, 255, 0.1)', backdropFilter: 'blur(10px)' }}>
+                            <span className="bg-success rounded-circle me-2" style={{ width: '8px', height: '8px', display: 'inline-block', boxShadow: '0 0 10px #10b981' }}></span>
+                            <small className="text-uppercase fw-900 tracking-widest text-secondary" style={{ fontSize: '0.65rem', letterSpacing: '2px' }}>
+                                Multi-Tenant Secure Node Active
                             </small>
                         </div>
 
                         {/* Heading */}
-                        <h1 className="display-2 fw-bold mb-4" style={{ letterSpacing: '-2px', lineHeight: '1.1' }}>
-                            VitalSync <span style={{ color: '#818cf8' }}>Operational</span> Overview
+                        <h1 className="display-4 fw-900 mb-3 tracking-tighter" style={{ lineHeight: '1.1' }}>
+                            VitalSync / <span style={{ color: '#6366f1' }}>MedDash</span> Intelligence
                         </h1>
 
                         {/* Description */}
-                        <p className="lead mb-5 opacity-75 fw-light" style={{ fontSize: '1.25rem', maxWidth: '600px' }}>
-                            Precision care coordination powered by real-time patient analytics and HIPAA-compliant cloud synchronization.
+                        <p className="lead mb-4 text-secondary fw-700" style={{ fontSize: '1.1rem', maxWidth: '600px' }}>
+                            Modern hospital management with **AWS KMS** identity protection, **RDS** reliability, and dual-biometric emergency access governance.
                         </p>
 
                         {/* Action Buttons */}
                         <div className="d-flex flex-wrap gap-3">
-                            <Link href="/add-patient" className="btn btn-primary btn-lg px-4 py-3 fw-bold shadow" style={{ backgroundColor: '#4f46e5', border: 'none' }}>
-                                + Register New Patient
+                            {['hospital_admin', 'receptionist', 'super_admin'].includes(session?.user?.role) && (
+                                <Link href="/add-patient" className="btn btn-primary rounded-4 px-4 py-3 fw-900 shadow-lg border-0" style={{ backgroundColor: '#6366f1' }}>
+                                    + Register New Patient
+                                </Link>
+                            )}
+
+                            <Link href="/emergency-access" className="btn btn-danger rounded-4 px-4 py-3 fw-900 shadow-lg border-0">
+                                🚨 Emergency Bypass
                             </Link>
 
-                            <Link href="/patients" className="btn btn-outline-light btn-lg px-4 py-3 fw-bold" style={{ backdropFilter: 'blur(5px)' }}>
-                                View Patient Directory
+                            <Link href="/patients" className="btn btn-dark rounded-4 px-4 py-3 fw-900 border-secondary">
+                                Patient Directory
                             </Link>
                         </div>
 
                         {/* Trust Bar */}
-                        <div className="mt-5 d-flex align-items-center gap-4 opacity-50">
-                            <div className="small"><span className="me-2">🛡️</span> HIPAA Secure</div>
-                            <div className="small"><span className="me-2">☁️</span> AWS S3 Encrypted</div>
-                            <div className="small"><span className="me-2">⚡</span> Real-time Sync</div>
+                        <div className="mt-4 d-flex align-items-center gap-4 opacity-50">
+                            <div className="small fw-800"><span className="me-2">🛡️</span> KMS Encrypted</div>
+                            <div className="small fw-800"><span className="me-2">🧬</span> Biometric Ready</div>
+                            <div className="small fw-800"><span className="me-2">📊</span> RDS Real-time</div>
                         </div>
                     </div>
                 </div>

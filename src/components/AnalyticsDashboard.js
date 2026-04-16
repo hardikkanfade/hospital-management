@@ -1,162 +1,212 @@
 'use client';
 
+import { useState, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-    PieChart, Pie, Cell, LineChart, Line, Legend
+    PieChart, Pie, Cell, LineChart, Line, Legend, AreaChart, Area
 } from 'recharts';
 
-export default function AnalyticsDashboard({ patients }) {
-    // 1. Age Distribution Data
-    const ageGroups = {
-        '0-18': 0,
-        '19-35': 0,
-        '36-50': 0,
-        '51-70': 0,
-        '70+': 0
-    };
+export default function AnalyticsDashboard() {
+    const { data: session } = useSession();
+    const [data, setData] = useState(null);
+    const [loading, setLoading] = useState(true);
 
-    patients.forEach(p => {
-        const age = parseInt(p.age);
-        if (age <= 18) ageGroups['0-18']++;
-        else if (age <= 35) ageGroups['19-35']++;
-        else if (age <= 50) ageGroups['36-50']++;
-        else if (age <= 70) ageGroups['51-70']++;
-        else ageGroups['70+']++;
-    });
+    const PIE_COLORS = ['#6366f1', '#ec4899', '#8b5cf6', '#10b981', '#f59e0b'];
 
-    const ageData = Object.keys(ageGroups).map(group => ({ name: group, count: ageGroups[group] }));
+    useEffect(() => {
+        const fetchAnalytics = async () => {
+            try {
+                const res = await fetch('/api/analytics');
+                const json = await res.json();
+                if (res.ok) setData(json);
+            } catch (err) {
+                console.error('Analytics error:', err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchAnalytics();
+    }, []);
 
-    // 2. Gender split
-    const genderCounts = patients.reduce((acc, p) => {
-        acc[p.gender] = (acc[p.gender] || 0) + 1;
-        return acc;
-    }, {});
+    if (loading) return <div className="text-center py-10 text-secondary fw-800">Analyzing clinical data...</div>;
+    if (!data) return <div className="text-center py-10 text-danger fw-800">Failed to load analytics</div>;
 
-    const genderData = Object.keys(genderCounts).map(g => ({ name: g, value: genderCounts[g] }));
-    const COLORS = ['#4f46e5', '#ec4899', '#8b5cf6'];
-
-    // 3. Stats calculation
-    const totalPatients = patients.length;
-    const avgAge = totalPatients > 0
-        ? Math.round(patients.reduce((sum, p) => sum + parseInt(p.age), 0) / totalPatients)
-        : 0;
-    const totalReports = patients.reduce((sum, p) => sum + (p.testResults?.length || 0), 0);
+    // Calculate bed occupancy percentage
+    const totalBeds = data.bedStats.reduce((sum, s) => sum + parseInt(s.count), 0);
+    const occupiedBeds = data.bedStats.find(s => s.status === 'Occupied')?.count || 0;
+    const occupancyRate = totalBeds > 0 ? Math.round((occupiedBeds / totalBeds) * 100) : 0;
 
     return (
         <div className="space-y-10 mb-12 animate-slide-up">
+            
+            {/* TOP STAT CARDS */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="card stat-card border-none ring-1 ring-slate-200/50 shadow-sm hover:shadow-md">
-                    <div className="flex items-center justify-between mb-4">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Active Patients</span>
-                        <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 text-sm">👥</div>
+                <div className="card shadow-lg border-0 rounded-4 p-4" style={{ backgroundColor: '#1e293b' }}>
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                        <span className="text-secondary fw-900 small uppercase tracking-widest">Digital Infrastructure</span>
+                        <div className="p-2 bg-primary-subtle rounded-3 text-primary">🏥</div>
                     </div>
-                    <p className="stat-value text-4xl">{totalPatients}</p>
-                    <div className="flex items-center gap-2 mt-4">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                        <span className="text-[10px] font-bold text-slate-500 uppercase">Synchronized with S3</span>
-                    </div>
-                </div>
-
-                <div className="card stat-card border-none ring-1 ring-slate-200/50 shadow-sm hover:shadow-md">
-                    <div className="flex items-center justify-between mb-4">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Clinical Mean Age</span>
-                        <div className="w-8 h-8 rounded-lg bg-pink-50 flex items-center justify-center text-pink-600 text-sm">📊</div>
-                    </div>
-                    <p className="stat-value text-4xl">{avgAge} <span className="text-sm font-medium text-slate-400">Yrs</span></p>
-                    <div className="flex items-center gap-2 mt-4">
-                        <span className="w-1.5 h-1.5 rounded-full bg-pink-400"></span>
-                        <span className="text-[10px] font-bold text-slate-500 uppercase">Demographic Average</span>
+                    <h2 className="text-white fw-900 m-0">{occupancyRate}%</h2>
+                    <p className="text-secondary small fw-700 m-0">Bed Occupancy Rate</p>
+                    <div className="progress mt-3" style={{ height: '6px', backgroundColor: '#334155' }}>
+                        <div className="progress-bar bg-primary" style={{ width: `${occupancyRate}%` }}></div>
                     </div>
                 </div>
 
-                <div className="card stat-card border-none ring-1 ring-slate-200/50 shadow-sm hover:shadow-md">
-                    <div className="flex items-center justify-between mb-4">
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Digitized Reports</span>
-                        <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 text-sm">🧪</div>
+                <div className="card shadow-lg border-0 rounded-4 p-4" style={{ backgroundColor: '#1e293b' }}>
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                        <span className="text-secondary fw-900 small uppercase tracking-widest">Patient Throughput</span>
+                        <div className="p-2 bg-info-subtle rounded-3 text-info">📅</div>
                     </div>
-                    <p className="stat-value text-4xl">{totalReports}</p>
-                    <div className="flex items-center gap-2 mt-4">
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
-                        <span className="text-[10px] font-bold text-slate-500 uppercase">Artifact Extraction</span>
+                    <h2 className="text-white fw-900 m-0">{data.appointmentsPerDay.reduce((sum, a) => sum + parseInt(a.count), 0)}</h2>
+                    <p className="text-secondary small fw-700 m-0">Appointments (30 Days)</p>
+                </div>
+
+                <div className="card shadow-lg border-0 rounded-4 p-4" style={{ backgroundColor: '#1e293b' }}>
+                    <div className="d-flex justify-content-between align-items-center mb-3">
+                        <span className="text-secondary fw-900 small uppercase tracking-widest">Supervision</span>
+                        <div className="p-2 bg-success-subtle rounded-3 text-success">🛡️</div>
                     </div>
+                    <h2 className="text-white fw-900 m-0">{session?.user?.hospital_id ? 'Hospital Level' : 'Global' }</h2>
+                    <p className="text-secondary small fw-700 m-0">Active View Context</p>
                 </div>
             </div>
 
+            {/* CHART ROW 1: Demographic Distribution */}
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
-                <div className="card lg:col-span-3 border-none ring-1 ring-slate-200/50">
-                    <h3 className="text-sm font-black mb-8 text-gray-900 uppercase tracking-widest flex items-center gap-2">
-                        <span className="w-1.5 h-4 bg-indigo-600 rounded-full"></span>
-                        Patient Age Distribution
+                <div className="card lg:col-span-3 border-0 rounded-4 p-4 shadow-lg" style={{ backgroundColor: '#1e293b' }}>
+                    <h3 className="text-secondary fw-900 small uppercase mb-4 d-flex align-items-center gap-2">
+                        <span className="w-1 h-3 bg-primary rounded-pill"></span> Age Distribution
                     </h3>
-                    <div className="h-[300px] w-full">
+                    <div className="h-[250px]">
                         <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={ageData}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                <XAxis
-                                    dataKey="name"
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 700 }}
-                                    dy={10}
-                                />
-                                <YAxis
-                                    axisLine={false}
-                                    tickLine={false}
-                                    tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 700 }}
-                                />
-                                <Tooltip
-                                    cursor={{ fill: '#f8fafc' }}
-                                    contentStyle={{
-                                        borderRadius: '16px',
-                                        border: 'none',
-                                        boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)',
-                                        padding: '12px'
-                                    }}
-                                />
-                                <Bar dataKey="count" fill="#6366f1" radius={[6, 6, 0, 0]} barSize={45} />
+                            <BarChart data={data.ageDistribution}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#334155" />
+                                <XAxis dataKey="range" tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: '12px', color: 'white' }} />
+                                <Bar dataKey="count" fill="#6366f1" radius={[4, 4, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     </div>
                 </div>
 
-                <div className="card lg:col-span-2 border-none ring-1 ring-slate-200/50 flex flex-col">
-                    <h3 className="text-sm font-black mb-8 text-gray-900 uppercase tracking-widest flex items-center gap-2">
-                        <span className="w-1.5 h-4 bg-pink-500 rounded-full"></span>
-                        Gender Split
+                <div className="card lg:col-span-2 border-0 rounded-4 p-4 shadow-lg" style={{ backgroundColor: '#1e293b' }}>
+                    <h3 className="text-secondary fw-900 small uppercase mb-4 d-flex align-items-center gap-2">
+                        <span className="w-1 h-3 bg-pink-500 rounded-pill"></span> Gender Split
                     </h3>
-                    <div className="h-[300px] w-full flex-1">
+                    <div className="h-[250px]">
                         <ResponsiveContainer width="100%" height="100%">
                             <PieChart>
                                 <Pie
-                                    data={genderData}
-                                    innerRadius={70}
-                                    outerRadius={100}
-                                    paddingAngle={8}
+                                    data={data.genderDistribution.map(g => ({ name: g.gender, value: parseInt(g.count) }))}
+                                    innerRadius={60}
+                                    outerRadius={80}
+                                    paddingAngle={5}
                                     dataKey="value"
                                     stroke="none"
                                 >
-                                    {genderData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                                    {data.genderDistribution.map((entry, index) => (
+                                        <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                                     ))}
                                 </Pie>
-                                <Tooltip
-                                    contentStyle={{
-                                        borderRadius: '16px',
-                                        border: 'none',
-                                        boxShadow: '0 20px 25px -5px rgb(0 0 0 / 0.1)'
-                                    }}
-                                />
-                                <Legend
-                                    verticalAlign="bottom"
-                                    height={36}
-                                    iconType="circle"
-                                    formatter={(value) => <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider ml-2">{value}</span>}
-                                />
+                                <Tooltip />
+                                <Legend />
                             </PieChart>
                         </ResponsiveContainer>
                     </div>
                 </div>
             </div>
+
+            {/* CHART ROW 2: Activity & Specialization */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div className="card border-0 rounded-4 p-4 shadow-lg" style={{ backgroundColor: '#1e293b' }}>
+                    <h3 className="text-secondary fw-900 small uppercase mb-4 d-flex align-items-center gap-2">
+                        <span className="w-1 h-3 bg-info rounded-pill"></span> Appointments Per Day
+                    </h3>
+                    <div className="h-[250px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <AreaChart data={data.appointmentsPerDay}>
+                                <defs>
+                                    <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="5%" stopColor="#6366f1" stopOpacity={0.3}/>
+                                        <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
+                                    </linearGradient>
+                                </defs>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#334155" />
+                                <XAxis dataKey="date" tick={{ fill: '#94a3b8', fontSize: 10 }} axisLine={false} tickLine={false} />
+                                <YAxis tick={{ fill: '#94a3b8', fontSize: 10 }} axisLine={false} tickLine={false} />
+                                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: '12px' }} />
+                                <Area type="monotone" dataKey="count" stroke="#6366f1" fillOpacity={1} fill="url(#colorCount)" strokeWidth={3} />
+                            </AreaChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+
+                <div className="card border-0 rounded-4 p-4 shadow-lg" style={{ backgroundColor: '#1e293b' }}>
+                    <h3 className="text-secondary fw-900 small uppercase mb-4 d-flex align-items-center gap-2">
+                        <span className="w-1 h-3 bg-warning rounded-pill"></span> Top 3 Specializations
+                    </h3>
+                    <div className="h-[250px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart layout="vertical" data={data.topSpecializations}>
+                                <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#334155" />
+                                <XAxis type="number" hide />
+                                <YAxis dataKey="specialization" type="category" tick={{ fill: '#ffffff', fontSize: 12, fontWeight: 700 }} axisLine={false} tickLine={false} width={150} />
+                                <Tooltip contentStyle={{ backgroundColor: '#0f172a', border: 'none', borderRadius: '12px' }} />
+                                <Bar dataKey="count" fill="#f59e0b" radius={[0, 4, 4, 0]} barSize={30} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </div>
+            </div>
+
+            {/* SUPER ADMIN: CROSS-HOSPITAL COMPARISON */}
+            {session?.user?.role === 'super_admin' && data.hospitalComparison?.length > 0 && (
+                <div className="card border-0 rounded-4 p-4 shadow-lg" style={{ backgroundColor: '#1e293b' }}>
+                    <h3 className="text-secondary fw-900 small uppercase mb-4 d-flex align-items-center gap-2">
+                        <span className="w-1 h-3 bg-success rounded-pill"></span> Cross-Hospital Performance Index
+                    </h3>
+                    <div className="table-responsive">
+                        <table className="table table-dark table-hover m-0">
+                            <thead>
+                                <tr style={{ backgroundColor: '#0f172a' }}>
+                                    <th className="border-0 small fw-800 text-secondary">HOSPITAL NAME</th>
+                                    <th className="border-0 small fw-800 text-secondary">PATIENTS</th>
+                                    <th className="border-0 small fw-800 text-secondary">APPOINTMENTS (MTD)</th>
+                                    <th className="border-0 small fw-800 text-secondary">BED OCCUPANCY</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {data.hospitalComparison.map((h, idx) => {
+                                    const occ = h.total_beds > 0 ? Math.round((h.occupied_beds / h.total_beds) * 100) : 0;
+                                    return (
+                                        <tr key={idx} style={{ borderBottom: '1px solid #334155' }}>
+                                            <td className="py-3 fw-800 text-white">{h.name}</td>
+                                            <td className="py-3">{h.patient_count}</td>
+                                            <td className="py-3">{h.monthly_appointments}</td>
+                                            <td className="py-3">
+                                                <div className="d-flex align-items-center gap-2">
+                                                    <div className="progress flex-grow-1" style={{ height: '4px', backgroundColor: '#334155', minWidth: '100px' }}>
+                                                        <div className="progress-bar bg-success" style={{ width: `${occ}%` }}></div>
+                                                    </div>
+                                                    <span className="small fw-900">{occ}%</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+
+            <style jsx>{`
+                @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+                .animate-slide-up { animation: slideUp 0.5s ease-out; }
+            `}</style>
         </div>
     );
 }
